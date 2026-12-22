@@ -269,8 +269,10 @@
     /* Floating CTA pill for Sections 2 & 3 */
     #float-cta {
       position: fixed;
-      right: max(16px, calc(28px * var(--scale-ui)));
-      bottom: max(16px, calc(28px * var(--scale-ui)));
+      top: max(16px, calc(22px * var(--scale-ui)));
+      right: max(16px, calc(46px * var(--scale-ui)));
+      bottom: auto;
+      left: auto;
       z-index: 4;
       appearance: none;
       background: var(--stage);
@@ -286,7 +288,7 @@
       cursor: pointer;
       box-shadow: 0 10px 30px rgba(27, 11, 4, 0.35);
       opacity: 0;
-      transform: translateY(18px) scale(0.96);
+      transform: translateY(-8px);
       pointer-events: none;
       transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
                   transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
@@ -296,8 +298,22 @@
 
     #float-cta.visible {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translateY(0);
       pointer-events: auto;
+    }
+
+    #float-cta.drawer-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (max-width: 600px) {
+      #float-cta {
+        top: 14px;
+        right: 14px;
+        font-size: 11px;
+        padding: 8px 14px;
+      }
     }
 
     #float-cta:hover,
@@ -4238,11 +4254,18 @@
     function addEdgeLabels(scene, colorHex) {
       const group = new THREE.Group();
       const edgeX = Math.max(18, W * 0.017);
+      const rightTopAnchor = Math.max(72, H * 0.13);
+      const rightBottomAnchor = Math.max(76, H * 0.14);
       for (const lbl of EDGE_LABELS) {
         const d = createEdgeLabelTex(lbl.text, colorHex);
         const m = buildSpritePlane(d.tex, d.w, d.h, 0.9);
         const x = lbl.side === 'left' ? edgeX : (W - edgeX);
-        const y = H * lbl.yFrac;
+        let y = H * lbl.yFrac;
+        if (lbl.text === 'SHAKEN TO ORDER, ICED') {
+          y = rightTopAnchor + d.w * 0.5;
+        } else if (lbl.text === 'FLASH CHILLED') {
+          y = H - rightBottomAnchor - d.w * 0.5;
+        }
         m.position.set(x, y, 40);
         // Rotated 90deg along edge
         m.rotation.z = lbl.side === 'left' ? -Math.PI / 2 : Math.PI / 2;
@@ -5817,6 +5840,7 @@
       lastFocusedEl = document.activeElement;
       state.drawerOpen = true;
       canvas.classList.add('drawer-open');
+      floatCtaEl.classList.add('drawer-hidden');
       drawer.classList.add('open');
       backdrop.classList.add('open');
       drawer.setAttribute('aria-hidden', 'false');
@@ -5828,6 +5852,7 @@
     function closeDrawer() {
       state.drawerOpen = false;
       canvas.classList.remove('drawer-open');
+      floatCtaEl.classList.remove('drawer-hidden');
       drawer.classList.remove('open');
       backdrop.classList.remove('open');
       drawer.setAttribute('aria-hidden', 'true');
